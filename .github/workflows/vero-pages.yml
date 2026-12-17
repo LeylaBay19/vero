@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -43,5 +44,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pages-demo
+      - name: Wait for Pages artifact metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages"
+          for attempt in {1..12}; do
+            count=$(gh api "$endpoint" --jq '[.artifacts[] | select(.expired == false)] | length')
+            if [ "$count" -eq 1 ]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Expected exactly one Pages artifact in the Actions API." >&2
+          exit 1
       - uses: actions/deploy-pages@v4
         id: deployment
