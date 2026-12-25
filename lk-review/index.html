@@ -1,0 +1,16 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>ВЕРО · Обсуждение ЛК</title></head>
+<body style="font:16px system-ui;color:#153257;background:#f4f7fc;padding:8vw"><h2>ВЕРО · Обсуждение ЛК</h2><p id="statusLine">Открываем прототип…</p>
+<script type="module">
+const key=new URLSearchParams(location.hash.slice(1)).get('review')
+try{
+ if(!key||key.length!==43)throw Error()
+ const secret=await crypto.subtle.importKey('raw',Uint8Array.from(atob(key.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+ const bytes=new Uint8Array(await (await fetch('./prototype.bin',{cache:'no-store'})).arrayBuffer())
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},secret,bytes.slice(12))
+ const access=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key))),n=>n.toString(16).padStart(2,'0')).join('')
+ let guest=crypto.randomUUID()
+ try{guest=localStorage.getItem('vero-review-guest')||guest;localStorage.setItem('vero-review-guest',guest)}catch{}
+ const html=new TextDecoder().decode(plain).replace('GUEST_SESSION_HERE',access+'.'+guest)
+ document.open();document.write(html);document.close()
+}catch{document.getElementById('statusLine').textContent='Не удалось открыть прототип. Проверьте подключение и откройте полную ссылку с ключом.'}
+</script></body></html>
