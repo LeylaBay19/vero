@@ -25,6 +25,8 @@ jobs:
           sparse-checkout: |
             /index.html
             /ossig.html
+            /lk-review/index.html
+            /lk-review/prototype.bin
             /.nojekyll
             /pages-invitation.patch
           sparse-checkout-cone-mode: false
@@ -39,6 +41,8 @@ jobs:
           mkdir -p pages-demo
           cp index.html pages-demo/index.html
           cp ossig.html pages-demo/ossig.html
+          mkdir -p pages-demo/lk-review
+          cp lk-review/index.html lk-review/prototype.bin pages-demo/lk-review/
           touch pages-demo/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
